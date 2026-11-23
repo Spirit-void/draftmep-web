@@ -147,6 +147,7 @@ function hitungResistansiKabel() {
   const R = (rho / S) * (L / 1000);
   const deskripsi = [`Resistance R = ${R.toFixed(4)} Ω`, `Material: ${mat.toUpperCase()}`];
   renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Cable Resistance', `S=${S}mm² L=${L}m ${mat}`, deskripsi.join(' | '));
 }
 
 function hitungTrafoGenset() {
@@ -164,6 +165,7 @@ function hitungTrafoGenset() {
 
   const deskripsi = [`Transformer ≈ ${trafo} kVA`, `Genset Power ≈ ${P_genset.toFixed(1)} kW`];
   renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Transformer & Genset', `P=${P}kW df=${df}`, deskripsi.join(' | '));
 }
 
 function hitungArmaturLampu() {
@@ -181,6 +183,7 @@ function hitungArmaturLampu() {
   const N = (E * A) / (eta * Q * d);
   const deskripsi = [`Luminaires needed ≈ ${Math.ceil(N)} pcs`, `Total Lumen = ${(E*A).toFixed(0)} lm`];
   renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Lighting Armature', `E=${E}lx A=${A}m²`, deskripsi.join(' | '));
 }
 
 function hitungShortCircuit() {
@@ -194,6 +197,7 @@ function hitungShortCircuit() {
   const Isc = (S * 1000) / (Math.sqrt(3) * V * (uk / 100));
   const deskripsi = [`Isc ≈ ${Isc.toFixed(0)} A`, `Isc ≈ ${(Isc/1000).toFixed(2)} kA`];
   renderCalcResult(resultEl, deskripsi, '', 'IEC');
+  if (window.MEPHistory) window.MEPHistory.save('Short Circuit Current', `S=${S}kVA V=${V}V uk=${uk}%`, deskripsi.join(' | '));
 }
 
 // --- HVAC CALCULATIONS ---
@@ -212,6 +216,7 @@ function hitungKapasitasAC() {
   const Q_adj = Q * (1 + sf / 100);
   const deskripsi = [`Capacity ≈ ${Q_adj.toFixed(0)} Btu/h`, `≈ ${(Q_adj/9000).toFixed(2)} PK`, `≈ ${(Q_adj/12000).toFixed(2)} TR`];
   renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('AC Capacity', `${W}x${L}x${H}m`, deskripsi.join(' | '));
 }
 
 function hitungDayaAC() {
@@ -219,7 +224,9 @@ function hitungDayaAC() {
   const resultEl = document.getElementById('dac-result');
   if (!btu) { renderCalcResult(resultEl, ['Enter BTU/h']); return; }
   const P = (btu / 9000) * 746 * 1.3;
-  renderCalcResult(resultEl, [`Electric Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`], '', 'ASHRAE');
+  const deskripsi = [`Electric Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`];
+  renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('AC Electric Power', `${btu} BTU/h`, deskripsi.join(' | '));
 }
 
 function hitungPipaRefrigerant() {
@@ -231,6 +238,7 @@ function hitungPipaRefrigerant() {
   else if (pk > 1.5 && pk <= 5) { liquid = '3/8"'; gas = '5/8"'; }
   else if (pk > 5) { liquid = '1/2"'; gas = '3/4"'; }
   renderCalcResult(resultEl, [`Liquid Line = ${liquid}`, `Gas Line = ${gas}`], '', 'Manufacturer standard');
+  if (window.MEPHistory) window.MEPHistory.save('Refrigerant Pipe', `${pk} PK`, `Liquid=${liquid} Gas=${gas}`);
 }
 
 function hitungDucting() {
@@ -243,7 +251,9 @@ function hitungDucting() {
   const Qm3s = unit === 'cfm' ? Q * 0.0004719 : Q / 3600;
   const A = Qm3s / v;
   const side = Math.sqrt(A) * 1000;
-  renderCalcResult(resultEl, [`Area A = ${A.toFixed(4)} m²`, `Square Duct Side ≈ ${side.toFixed(0)} mm`], '', 'ASHRAE');
+  const deskripsi = [`Area A = ${A.toFixed(4)} m²`, `Square Duct Side ≈ ${side.toFixed(0)} mm`];
+  renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('Duct Sizing', `${Q} ${unit} v=${v}m/s`, deskripsi.join(' | '));
 }
 
 function hitungDiffuser() {
@@ -255,7 +265,9 @@ function hitungDiffuser() {
 
   if (!Q) { renderCalcResult(resultEl, ['Enter CFM']); return; }
   const count = (Q * 472) / (p * l * v);
-  renderCalcResult(resultEl, [`Diffusers needed ≈ ${Math.ceil(count)} pcs`], '', 'ASHRAE');
+  const deskripsi = [`Diffusers needed ≈ ${Math.ceil(count)} pcs`];
+  renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('Diffuser Count', `${Q} CFM ${p}x${l}mm`, deskripsi.join(' | '));
 }
 
 function hitungDayaAHU() {
@@ -267,7 +279,9 @@ function hitungDayaAHU() {
 
   if (!Q) { renderCalcResult(resultEl, ['Enter CFM']); return; }
   const P = (Q * 1.7 * (dP + v * v * 0.6)) / (eff * 3600);
-  renderCalcResult(resultEl, [`Fan Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`], '', 'ASHRAE');
+  const deskripsi = [`Fan Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`];
+  renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('AHU Fan Power', `${Q} CFM`, deskripsi.join(' | '));
 }
 
 function hitungPompaCHWS() {
@@ -279,7 +293,9 @@ function hitungPompaCHWS() {
   if (!tr) { renderCalcResult(resultEl, ['Enter TR']); return; }
   const rate = jenis === 'air' ? 9.1 : 11.4;
   const q = tr * rate * (1 + sf / 100);
-  renderCalcResult(resultEl, [`Water Flow ≈ ${q.toFixed(1)} LPM`, `≈ ${(q/60).toFixed(2)} LPS`], '', 'ASHRAE');
+  const deskripsi = [`Water Flow ≈ ${q.toFixed(1)} LPM`, `≈ ${(q/60).toFixed(2)} LPS`];
+  renderCalcResult(resultEl, deskripsi, '', 'ASHRAE');
+  if (window.MEPHistory) window.MEPHistory.save('CHWS Pump Flow', `${tr} TR ${jenis}`, deskripsi.join(' | '));
 }
 
 // --- PLUMBING CALCULATIONS ---
@@ -290,7 +306,9 @@ function hitungDiameterPipa() {
 
   if (!Q) { renderCalcResult(resultEl, ['Enter LPM']); return; }
   const d = Math.sqrt((200 * Q) / (3 * Math.PI * v));
-  renderCalcResult(resultEl, [`Calculated Diameter = ${d.toFixed(1)} mm`], '', 'SNI');
+  const deskripsi = [`Calculated Diameter = ${d.toFixed(1)} mm`];
+  renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Pipe Diameter', `${Q} LPM v=${v}m/s`, deskripsi.join(' | '));
 }
 
 function hitungHeadPompa() {
@@ -302,7 +320,9 @@ function hitungHeadPompa() {
   const resultEl = document.getElementById('hp-result');
 
   const H = (Lv + (Lt * f) + Pf) * (1 + sf / 100);
-  renderCalcResult(resultEl, [`Total Pump Head ≥ ${H.toFixed(1)} m`], '', 'SNI');
+  const deskripsi = [`Total Pump Head ≥ ${H.toFixed(1)} m`];
+  renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Pump Head', `Lv=${Lv} Lt=${Lt}m`, deskripsi.join(' | '));
 }
 
 function hitungDayaPompa() {
@@ -314,7 +334,9 @@ function hitungDayaPompa() {
 
   if (!H || !Q) { renderCalcResult(resultEl, ['Enter Head and LPM']); return; }
   const P = ((0.163 * H * Q * 1.1) / eta) * (1 + sf / 100);
-  renderCalcResult(resultEl, [`Pump Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`], '', 'SNI');
+  const deskripsi = [`Pump Power ≈ ${P.toFixed(0)} Watt`, `≈ ${(P/1000).toFixed(2)} kW`];
+  renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Pump Power', `H=${H}m Q=${Q}LPM`, deskripsi.join(' | '));
 }
 
 function hitungGroundTank() {
@@ -324,7 +346,9 @@ function hitungGroundTank() {
 
   if (!qd) { renderCalcResult(resultEl, ['Enter daily demand']); return; }
   const vol = (qd / 1000) * (1 + storage / 100);
-  renderCalcResult(resultEl, [`Tank Volume ≈ ${vol.toFixed(2)} m³`], '', 'SNI');
+  const deskripsi = [`Tank Volume ≈ ${vol.toFixed(2)} m³`];
+  renderCalcResult(resultEl, deskripsi, '', 'SNI');
+  if (window.MEPHistory) window.MEPHistory.save('Ground Tank', `${qd} L/day`, deskripsi.join(' | '));
 }
 
 // --- FIRE FIGHTING CALCULATIONS ---
@@ -336,7 +360,9 @@ function hitungKapasitasPompaFF() {
   const resultEl = document.getElementById('ff-result');
 
   const q = ((spr * 80) + (ihb * 400) + (pil * 1000)) * (1 + margin / 100);
-  renderCalcResult(resultEl, [`Main Fire Pump ≈ ${q.toFixed(0)} LPM`], '', 'NFPA / SNI');
+  const deskripsi = [`Main Fire Pump ≈ ${q.toFixed(0)} LPM`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA / SNI');
+  if (window.MEPHistory) window.MEPHistory.save('FF Pump Capacity', `spr=${spr} ihb=${ihb} pil=${pil}`, deskripsi.join(' | '));
 }
 
 function hitungHeadPompaFF() {
@@ -346,7 +372,9 @@ function hitungHeadPompaFF() {
   const resultEl = document.getElementById('ffh-result');
 
   const head = lv + (lj * 0.05) + (ph * 10);
-  renderCalcResult(resultEl, [`Fire Pump Head ≈ ${head.toFixed(1)} m`], '', 'NFPA');
+  const deskripsi = [`Fire Pump Head ≈ ${head.toFixed(1)} m`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA');
+  if (window.MEPHistory) window.MEPHistory.save('FF Pump Head', `lv=${lv} lj=${lj}`, deskripsi.join(' | '));
 }
 
 function hitungDayaPompaFF() {
@@ -356,7 +384,9 @@ function hitungDayaPompaFF() {
 
   if (!H || !Q) { renderCalcResult(resultEl, ['Enter Head and LPM']); return; }
   const P = (0.163 * H * (Q / 60) * 1.15) / 0.65;
-  renderCalcResult(resultEl, [`Fire Pump Motor ≈ ${P.toFixed(1)} kW`], '', 'NFPA');
+  const deskripsi = [`Fire Pump Motor ≈ ${P.toFixed(1)} kW`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA');
+  if (window.MEPHistory) window.MEPHistory.save('FF Pump Power', `H=${H}m Q=${Q}LPM`, deskripsi.join(' | '));
 }
 
 function hitungTangkiFF() {
@@ -366,7 +396,9 @@ function hitungTangkiFF() {
 
   if (!q) { renderCalcResult(resultEl, ['Enter pump flow']); return; }
   const vol = (q * t) / 1000;
-  renderCalcResult(resultEl, [`Fire Tank Capacity ≈ ${vol.toFixed(1)} m³`], '', 'NFPA');
+  const deskripsi = [`Fire Tank Capacity ≈ ${vol.toFixed(1)} m³`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA');
+  if (window.MEPHistory) window.MEPHistory.save('FF Tank', `q=${q}LPM t=${t}min`, deskripsi.join(' | '));
 }
 
 function hitungDiameterPipaFF() {
@@ -376,14 +408,18 @@ function hitungDiameterPipaFF() {
 
   if (!Q) { renderCalcResult(resultEl, ['Enter LPM']); return; }
   const d = Math.sqrt((200 * Q) / (3 * Math.PI * v));
-  renderCalcResult(resultEl, [`Fire Pipe Diameter = ${d.toFixed(1)} mm`], '', 'NFPA');
+  const deskripsi = [`Fire Pipe Diameter = ${d.toFixed(1)} mm`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA');
+  if (window.MEPHistory) window.MEPHistory.save('FF Pipe Diameter', `${Q} LPM v=${v}m/s`, deskripsi.join(' | '));
 }
 
 function hitungSprinklerPipeSizeFF() {
   const pts = parseFloat(document.getElementById('ffsp-points').value) || 1;
   const resultEl = document.getElementById('ffsp-result');
   let size = pts <= 1 ? '25 mm (1")' : (pts <= 2 ? '32 mm (1-1/4")' : '50 mm (2")');
-  renderCalcResult(resultEl, [`Recommended Size = ${size}`], '', 'NFPA 13');
+  const deskripsi = [`Recommended Size = ${size}`];
+  renderCalcResult(resultEl, deskripsi, '', 'NFPA 13');
+  if (window.MEPHistory) window.MEPHistory.save('Sprinkler Pipe Size', `${pts} points`, deskripsi.join(' | '));
 }
 
 // --- ELECTRONIC CALCULATIONS ---
@@ -395,32 +431,42 @@ function hitungSPL() {
   const resultEl = document.getElementById('sp-result');
 
   const spl = sens + (10 * Math.log10(pwr)) - (20 * Math.log10(dist)) + (10 * Math.log10(count));
-  renderCalcResult(resultEl, [`Calculated SPL = ${spl.toFixed(1)} dB`], '', 'Acoustic standard');
+  const deskripsi = [`Calculated SPL = ${spl.toFixed(1)} dB`];
+  renderCalcResult(resultEl, deskripsi, '', 'Acoustic standard');
+  if (window.MEPHistory) window.MEPHistory.save('SPL Calculator', `sens=${sens}dB pwr=${pwr}W dist=${dist}m`, deskripsi.join(' | '));
 }
 
 // --- CONVERTERS ---
 function convertBTUtoPKTR() {
   const btu = parseFloat(document.getElementById('btu-value').value) || 0;
   const el = document.getElementById('btu-result');
-  renderCalcResult(el, [`${btu} BTU/h = ${(btu/9000).toFixed(2)} PK`, `= ${(btu/12000).toFixed(2)} TR`]);
+  const deskripsi = [`${btu} BTU/h = ${(btu/9000).toFixed(2)} PK`, `= ${(btu/12000).toFixed(2)} TR`];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('BTU to PK/TR', `${btu} BTU/h`, deskripsi.join(' | '));
 }
 
 function convertPKtoWatt() {
   const pk = parseFloat(document.getElementById('pk-value').value) || 0;
   const el = document.getElementById('pk-result');
-  renderCalcResult(el, [`${pk} PK = ${(pk * 746 * 1.3).toFixed(0)} Watt`]);
+  const deskripsi = [`${pk} PK = ${(pk * 746 * 1.3).toFixed(0)} Watt`];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('PK to Watt', `${pk} PK`, deskripsi.join(' | '));
 }
 
 function convertM3hToCFM() {
   const m3h = parseFloat(document.getElementById('m3h-value').value) || 0;
   const el = document.getElementById('m3h-result');
-  renderCalcResult(el, [`${m3h} m³/h = ${(m3h * 0.5886).toFixed(2)} CFM`]);
+  const deskripsi = [`${m3h} m³/h = ${(m3h * 0.5886).toFixed(2)} CFM`];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('m³/h to CFM', `${m3h} m³/h`, deskripsi.join(' | '));
 }
 
 function convertCFMToLs() {
   const cfm = parseFloat(document.getElementById('cfm-value').value) || 0;
   const el = document.getElementById('cfm-result');
-  renderCalcResult(el, [`${cfm} CFM = ${(cfm * 0.4719).toFixed(2)} L/s`]);
+  const deskripsi = [`${cfm} CFM = ${(cfm * 0.4719).toFixed(2)} L/s`];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('CFM to L/s', `${cfm} CFM`, deskripsi.join(' | '));
 }
 
 function convertWattToAmp() {
@@ -430,5 +476,23 @@ function convertWattToAmp() {
   const el = document.getElementById('watt-result');
   const k = phase === '3' ? Math.sqrt(3) : 1;
   const a = w / (k * v * 0.85);
-  renderCalcResult(el, [`${w} Watt = ${a.toFixed(2)} Ampere`]);
+  const deskripsi = [`${w} Watt = ${a.toFixed(2)} Ampere`];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('Watt to Ampere', `${w}W ${v}V ${phase}ph`, deskripsi.join(' | '));
+}
+
+function convertLengthCard() {
+  const val = parseFloat(document.getElementById('len-value').value);
+  const unit = document.getElementById('len-unit').value;
+  const el = document.getElementById('len-result');
+  if (isNaN(val)) { renderCalcResult(el, ['Enter a value']); return; }
+  const toMm = { mm: v => v, cm: v => v * 10, m: v => v * 1000, in: v => v * 25.4 }[unit](val);
+  const deskripsi = [
+    `= ${toMm.toFixed(2)} mm`,
+    `= ${(toMm / 10).toFixed(2)} cm`,
+    `= ${(toMm / 1000).toFixed(4)} m`,
+    `= ${(toMm / 25.4).toFixed(4)} in`
+  ];
+  renderCalcResult(el, deskripsi);
+  if (window.MEPHistory) window.MEPHistory.save('Length Converter', `${val} ${unit}`, deskripsi.join(' | '));
 }
