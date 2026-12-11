@@ -1,0 +1,19 @@
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*
+*credentials*
+
+# Internal server deployment & AI ops (keep private/local)
+deploy/
+DEPLOY-VPS.md
+AGENTS.md
+UNTUK-HERMES.txt
+
+# Local editor / OS
+.vscode/
+.DS_Store
+Thumbs.db
